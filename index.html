@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CLASSIFIED — Government of Canada</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800;900&family=Special+Elite&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;0,800;1,400&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0a1628;
+      --navy-light: #0f2040;
+      --navy-mid: #132848;
+      --gold: #c9a84c;
+      --gold-dim: rgba(201,168,76,0.15);
+      --gold-glow: rgba(201,168,76,0.3);
+      --red: #e03030;
+      --red-soft: rgba(224,48,48,0.12);
+      --cream: #f5f0e0;
+      --cream-dark: #e8dcc6;
+      --text: #f0ead6;
+      --text-dim: #8a9bb5;
+      --border: rgba(201,168,76,0.2);
+      --stamp-red: #c0392b;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--navy);
+      color: var(--text);
+      line-height: 1.7;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Grain overlay */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      opacity: 0.03;
+      pointer-events: none;
+      z-index: 9997;
+    }
+
+    /* ── SPLASH SCREEN ── */
+    .splash {
+      position: fixed; inset: 0; z-index: 10000;
+      background: var(--navy);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 2rem;
+      transition: opacity 0.6s, visibility 0.6s;
+    }
+    .splash.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .splash-seal {
+      width: 120px; height: 120px;
+      border: 3px solid var(--gold);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 2rem;
+      animation: pulse-seal 2s ease-in-out infinite;
+    }
+    .splash-seal span { font-size: 3rem; }
+    @keyframes pulse-seal { 0%,100% { transform: scale(1); box-shadow: 0 0 0 0 var(--gold-glow); } 50% { transform: scale(1.03); box-shadow: 0 0 40px 10px var(--gold-glow); } }
+
+    .splash-classification {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--red);
+      background: var(--red-soft);
+      padding: 0.5rem 1.5rem;
+      border: 1px solid rgba(224,48,48,0.3);
+      margin-bottom: 1.5rem;
+      animation: blink-border 2s ease-in-out infinite;
+    }
+    @keyframes blink-border { 0%,100% { border-color: rgba(224,48,48,0.3); } 50% { border-color: rgba(224,48,48,0.8); } }
+
+    .splash h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.5rem, 4vw, 2.5rem);
+      color: var(--gold);
+      margin-bottom: 0.5rem;
+      font-weight: 800;
+    }
+    .splash h2 {
+      font-family: 'Source Serif 4', serif;
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      color: var(--text-dim);
+      font-weight: 400;
+      margin-bottom: 2.5rem;
+      max-width: 500px;
+    }
+
+    .clearance-form {
+      display: flex; flex-direction: column; align-items: center; gap: 1rem;
+      width: 100%; max-width: 360px;
+    }
+    .clearance-input {
+      width: 100%;
+      padding: 1rem 1.5rem;
+      background: var(--navy-light);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 1rem;
+      text-align: center;
+      letter-spacing: 0.1em;
+    }
+    .clearance-input::placeholder { color: var(--text-dim); opacity: 0.5; }
+    .clearance-input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 20px var(--gold-dim); }
+
+    .clearance-btn {
+      width: 100%;
+      padding: 1rem 2rem;
+      background: var(--gold);
+      border: none;
+      color: var(--navy);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.3s;
+    }
+    .clearance-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px var(--gold-glow); }
+
+    .clearance-hint {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      opacity: 0.4;
+    }
+    .clearance-error {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--red);
+      display: none;
+    }
+
+    /* ── MAIN CONTENT ── */
+    .main-content { display: none; }
+    .main-content.visible { display: block; }
+
+    .container { max-width: 900px; margin: 0 auto; padding: 0 clamp(1.5rem, 5vw, 4rem); position: relative; z-index: 1; }
+
+    .classified-bar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 9998;
+      background: var(--red);
+      color: white;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      text-align: center;
+      padding: 0.4rem;
+      opacity: 0; transform: translateY(-100%);
+      transition: all 0.5s;
+    }
+    .classified-bar.visible { opacity: 1; transform: translateY(0); }
+
+    /* Document styling */
+    .document-section {
+      padding: clamp(4rem, 10vw, 7rem) 0;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+
+    .doc-header {
+      display: flex; align-items: center; gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .doc-number {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+    .doc-stamp {
+      display: inline-block;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.75rem;
+      border: 2px solid;
+      transform: rotate(-2deg);
+    }
+    .doc-stamp.classified { color: var(--red); border-color: var(--red); }
+    .doc-stamp.top-secret { color: #e67e22; border-color: #e67e22; }
+    .doc-stamp.approved { color: #27ae60; border-color: #27ae60; }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 4.5vw, 2.8rem);
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 1rem;
+      line-height: 1.2;
+    }
+    .section-subtitle {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      margin-bottom: 2rem;
+    }
+
+    .typewriter {
+      font-family: 'Special Elite', monospace;
+      color: var(--cream);
+      line-height: 2;
+    }
+
+    /* Official notice / hero */
+    .hero-section {
+      min-height: 90vh;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 6rem 0 4rem;
+      text-align: center;
+      position: relative;
+    }
+    .hero-section::before {
+      content: '';
+      position: absolute; top: 20%; left: 50%; transform: translateX(-50%);
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, var(--gold-glow) 0%, transparent 70%);
+      filter: blur(80px); opacity: 0.15; pointer-events: none;
+    }
+
+    .hero-crest {
+      width: 100px; height: 100px;
+      margin: 0 auto 2rem;
+      border: 2px solid var(--gold);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.5rem;
+      position: relative;
+      opacity: 0; animation: fadeUp 1s ease-out 0.2s forwards;
+    }
+    .hero-crest::after {
+      content: ''; position: absolute; inset: -6px;
+      border: 1px solid var(--gold-dim);
+      border-radius: 50%;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--red);
+      background: var(--red-soft);
+      border: 1px solid rgba(224,48,48,0.3);
+      padding: 0.5rem 1.5rem;
+      margin-bottom: 2rem;
+      opacity: 0; animation: fadeUp 1s ease-out 0.4s forwards;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 6vw, 4rem);
+      font-weight: 900;
+      color: var(--gold);
+      max-width: 800px;
+      margin: 0 auto 1.5rem;
+      line-height: 1.15;
+      opacity: 0; animation: fadeUp 1s ease-out 0.6s forwards;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      color: var(--text-dim);
+      max-width: 600px;
+      margin: 0 auto 1rem;
+      opacity: 0; animation: fadeUp 1s ease-out 0.8s forwards;
+    }
+    .hero-ref {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      opacity: 0.5;
+      opacity: 0; animation: fadeUp 1s ease-out 1s forwards;
+    }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Dossier cards */
+    .dossier-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+    .dossier-field {
+      padding: 1.5rem;
+      background: var(--navy-light);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gold);
+    }
+    .dossier-field.full { grid-column: span 2; }
+    .dossier-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 0.5rem;
+    }
+    .dossier-value {
+      font-family: 'Special Elite', monospace;
+      font-size: 1.05rem;
+      color: var(--cream);
+    }
+    .dossier-value.redacted {
+      background: var(--text);
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.3s;
+      display: inline-block;
+      padding: 0 0.5rem;
+    }
+    .dossier-value.redacted.revealed {
+      background: transparent;
+      color: var(--gold);
+    }
+
+    /* Threat level meter */
+    .threat-meter {
+      background: var(--navy-light);
+      border: 1px solid var(--border);
+      padding: 2rem;
+      margin: 2rem 0;
+    }
+    .threat-bar-container {
+      height: 30px;
+      background: var(--navy);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      margin: 1rem 0;
+    }
+    .threat-bar {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #27ae60 0%, #f1c40f 40%, #e67e22 60%, #e74c3c 80%, #8e44ad 100%);
+      transition: width 2s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .threat-labels {
+      display: flex; justify-content: space-between;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* Intercepted comms */
+    .comms-thread {
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    .comm-msg {
+      margin-bottom: 1rem;
+      display: flex;
+      gap: 0.75rem;
+    }
+    .comm-msg.incoming { flex-direction: row; }
+    .comm-msg.outgoing { flex-direction: row-reverse; }
+    .comm-avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--navy-mid);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .comm-bubble {
+      padding: 0.75rem 1rem;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      max-width: 320px;
+      line-height: 1.5;
+    }
+    .comm-msg.incoming .comm-bubble {
+      background: var(--navy-mid);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .comm-msg.outgoing .comm-bubble {
+      background: var(--gold-dim);
+      border: 1px solid var(--border);
+      border-bottom-right-radius: 4px;
+      color: var(--cream);
+    }
+    .comm-meta {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--text-dim);
+      margin-top: 0.25rem;
+    }
+    .comm-msg.outgoing .comm-meta { text-align: right; }
+
+    /* Expert quotes */
+    .expert-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    .expert-card {
+      padding: 2rem;
+      background: var(--navy-light);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gold);
+      position: relative;
+    }
+    .expert-card::before {
+      content: '"';
+      font-family: 'Playfair Display', serif;
+      font-size: 4rem;
+      color: var(--gold);
+      opacity: 0.15;
+      position: absolute;
+      top: 0.5rem; left: 1rem;
+      line-height: 1;
+    }
+    .expert-quote {
+      font-style: italic;
+      font-size: 1rem;
+      line-height: 1.8;
+      margin-bottom: 1rem;
+      position: relative; z-index: 1;
+    }
+    .expert-name { font-weight: 700; font-size: 0.9rem; }
+    .expert-title-text { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; color: var(--text-dim); }
+
+    /* Security clearance form */
+    .clearance-app {
+      background: var(--cream);
+      color: #1a1a1a;
+      padding: 3rem;
+      font-family: 'Source Serif 4', serif;
+      position: relative;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    }
+    .clearance-app h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      text-align: center;
+      margin-bottom: 0.5rem;
+      color: var(--navy);
+    }
+    .clearance-app .form-subtitle {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #666;
+      margin-bottom: 2rem;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .form-field { display: flex; flex-direction: column; }
+    .form-field.full { grid-column: span 2; }
+    .form-field label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #555;
+      margin-bottom: 0.4rem;
+    }
+    .form-field input, .form-field select, .form-field textarea {
+      padding: 0.7rem;
+      border: 1px solid #ccc;
+      font-family: 'Special Elite', monospace;
+      font-size: 0.9rem;
+      color: #1a1a1a;
+      background: white;
+    }
+    .form-field textarea { min-height: 80px; resize: vertical; }
+    .form-field input:focus, .form-field select:focus, .form-field textarea:focus {
+      outline: none; border-color: var(--navy);
+    }
+    .form-submit {
+      width: 100%;
+      padding: 1rem;
+      background: var(--navy);
+      color: var(--gold);
+      border: none;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      margin-top: 1rem;
+      transition: background 0.3s;
+    }
+    .form-submit:hover { background: var(--navy-mid); }
+    .form-result {
+      display: none;
+      margin-top: 2rem;
+      padding: 2rem;
+      border: 3px solid var(--stamp-red);
+      text-align: center;
+      position: relative;
+    }
+    .form-result.visible { display: block; animation: fadeUp 0.5s ease-out; }
+    .form-result .big-stamp {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--stamp-red);
+      transform: rotate(-5deg);
+      display: inline-block;
+      border: 4px solid var(--stamp-red);
+      padding: 0.5rem 2rem;
+      margin-bottom: 1rem;
+    }
+    .form-result p { font-size: 0.9rem; color: #333; line-height: 1.7; }
+
+    /* Counters */
+    .counter-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      text-align: center;
+    }
+    .counter-box {
+      padding: 2rem 1rem;
+      background: var(--navy-light);
+      border: 1px solid var(--border);
+    }
+    .counter-value {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .counter-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-top: 0.5rem;
+    }
+
+    /* Official seal watermark */
+    .watermark {
+      position: absolute;
+      right: -40px; top: 50%; transform: translateY(-50%) rotate(15deg);
+      width: 200px; height: 200px;
+      border: 3px solid var(--gold-dim);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--gold-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      text-align: center;
+      opacity: 0.3;
+      pointer-events: none;
+    }
+    .watermark::after {
+      content: ''; position: absolute; inset: 8px;
+      border: 1px solid var(--gold-dim);
+      border-radius: 50%;
+    }
+
+    /* Final stamp animation */
+    .final-stamp {
+      display: inline-block;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: clamp(1.5rem, 4vw, 2.5rem);
+      font-weight: 700;
+      color: var(--stamp-red);
+      border: 4px solid var(--stamp-red);
+      padding: 0.5rem 2rem;
+      transform: rotate(-3deg);
+      opacity: 0;
+      transition: opacity 0.5s, transform 0.5s;
+    }
+    .final-stamp.visible {
+      opacity: 1;
+      transform: rotate(-3deg) scale(1);
+      animation: stamp-land 0.4s ease-out;
+    }
+    @keyframes stamp-land {
+      0% { transform: rotate(-3deg) scale(3); opacity: 0; }
+      60% { transform: rotate(-3deg) scale(0.9); opacity: 1; }
+      100% { transform: rotate(-3deg) scale(1); }
+    }
+
+    /* Footer */
+    footer {
+      padding: 4rem 2rem;
+      text-align: center;
+      border-top: 1px solid var(--border);
+    }
+    .footer-crest { font-size: 2rem; margin-bottom: 1rem; }
+    .footer-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      color: var(--gold);
+      margin-bottom: 0.5rem;
+    }
+    .footer-tagline {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 2rem;
+    }
+    .footer-disclaimer {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      opacity: 0.4;
+      max-width: 600px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    /* Reveal animation */
+    .reveal { opacity: 0; transform: translateY(40px); transition: opacity 1s cubic-bezier(0.16,1,0.3,1), transform 1s cubic-bezier(0.16,1,0.3,1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* Easter egg: Konami hint */
+    .easter-egg-toast {
+      position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(100px);
+      background: var(--gold);
+      color: var(--navy);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 1rem 2rem;
+      border-radius: 4px;
+      z-index: 99999;
+      transition: transform 0.5s cubic-bezier(0.16,1,0.3,1);
+      pointer-events: none;
+    }
+    .easter-egg-toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* Hover stamp effect */
+    .hover-stamp {
+      position: relative;
+      cursor: pointer;
+    }
+    .hover-stamp::after {
+      content: 'VERIFIED';
+      position: absolute;
+      top: -10px; right: -10px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.5rem;
+      font-weight: 700;
+      color: #27ae60;
+      border: 2px solid #27ae60;
+      padding: 0.15rem 0.4rem;
+      transform: rotate(12deg);
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    .hover-stamp:hover::after { opacity: 1; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .dossier-grid { grid-template-columns: 1fr; }
+      .dossier-field.full { grid-column: span 1; }
+      .form-row { grid-template-columns: 1fr; }
+      .form-field.full { grid-column: span 1; }
+      .counter-grid { grid-template-columns: 1fr; }
+      .watermark { display: none; }
+      .clearance-app { padding: 1.5rem; }
+    }
+
+    /* Typing cursor */
+    .typing-cursor::after {
+      content: '█';
+      animation: cursor-blink 0.8s infinite;
+      color: var(--gold);
+    }
+    @keyframes cursor-blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+
+    /* Maple leaf rain (Easter egg) */
+    .maple-leaf {
+      position: fixed;
+      font-size: 1.5rem;
+      z-index: 99998;
+      pointer-events: none;
+      animation: fall linear forwards;
+    }
+    @keyframes fall {
+      0% { transform: translateY(-50px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div class="splash" id="splash">
+  <div class="splash-seal"><span>🍁</span></div>
+  <div class="splash-classification">⚠ classified — level 5 clearance required ⚠</div>
+  <h1>GOVERNMENT OF CANADA</h1>
+  <h2>Privy Council Office — National Security Division<br>Document #PCO-2024-ROY-7742</h2>
+  <div class="clearance-form">
+    <input type="password" class="clearance-input" id="clearanceInput" placeholder="ENTER SECURITY CODE" autocomplete="off">
+    <button class="clearance-btn" id="clearanceBtn">VERIFY CLEARANCE</button>
+    <div class="clearance-error" id="clearanceError">ACCESS DENIED — TRY AGAIN</div>
+    <div class="clearance-hint">Hint: Any code will work. We're the government, not monsters.</div>
+  </div>
+</div>
+
+<!-- CLASSIFIED BAR -->
+<div class="classified-bar" id="classifiedBar">
+  ⚠ CLASSIFIED — GOVERNMENT OF CANADA — PROTECTED NATIONAL RESOURCE FILE — DO NOT DISTRIBUTE ⚠
+</div>
+
+<!-- MAIN -->
+<div class="main-content" id="mainContent">
+
+  <!-- SECTION 1: Hero / Official Notice -->
+  <section class="hero-section">
+    <div class="container">
+      <div class="hero-crest">🍁</div>
+      <div class="hero-badge">Official Notice — Privy Council Order PCO-2024-7742</div>
+      <h1 class="hero-title">Roy Ben Moshe Has Been Classified as a Protected National Resource</h1>
+      <p class="hero-subtitle">By unanimous order of the Privy Council, the individual known as Roy Ben Moshe (GTA, Ontario) has been deemed too valuable to the national interest to be left unprotected.</p>
+      <p class="hero-ref">Filed: February 10, 2026 | Classification: LEVEL 5 — MAPLE | Status: ACTIVE</p>
+    </div>
+  </section>
+
+  <!-- SECTION 2: Subject Profile / Dossier -->
+  <section class="document-section">
+    <div class="container">
+      <div class="doc-header reveal">
+        <span class="doc-number">Section II — Subject Profile</span>
+        <span class="doc-stamp classified">Classified</span>
+      </div>
+      <h2 class="section-title reveal">Intelligence Dossier</h2>
+      <p class="section-subtitle reveal">SUBJECT: BEN MOSHE, ROY — File compiled by CSIS Field Office, Toronto Division</p>
+
+      <div class="dossier-grid reveal">
+        <div class="dossier-field hover-stamp">
+          <div class="dossier-label">Full Name</div>
+          <div class="dossier-value">Roy Ben Moshe</div>
+        </div>
+        <div class="dossier-field hover-stamp">
+          <div class="dossier-label">Designation</div>
+          <div class="dossier-value">Protected National Resource #001</div>
+        </div>
+        <div class="dossier-field hover-stamp">
+          <div class="dossier-label">Current Location</div>
+          <div class="dossier-value">Greater Toronto Area, Ontario, Canada</div>
+        </div>
+        <div class="dossier-field hover-stamp">
+          <div class="dossier-label">Heritage</div>
+          <div class="dossier-value">Israeli-Canadian (Ben Moshe — Hebrew) 🇮🇱🇨🇦</div>
+        </div>
+        <div class="dossier-field hover-stamp">
+          <div class="dossier-label">Education</div>
+          <div class="dossier-value">York University — graduated with suspiciously high competence</div>
+        </div>
+        <div class="dossier-field hover-stamp">
+          <div class="dossier-label">Current Operation</div>
+          <div class="dossier-value">K n K Energy Services — CEO / Founder / National Energy Asset</div>
+        </div>
+        <div class="dossier-field full hover-stamp">
+          <div class="dossier-label">Official Description (Source: Multiple Corroborating Witnesses)</div>
+          <div class="dossier-value">"Versatile, creative, and passionate entrepreneur" — confirmed by 14 independent intelligence sources</div>
+        </div>
+        <div class="dossier-field full">
+          <div class="dossier-label">Blood Type</div>
+          <div class="dossier-value redacted" data-text="CLASSIFIED — Believed to be liquid maple syrup" onclick="this.classList.toggle('revealed')">████████████████████████████████████</div>
+        </div>
+      </div>
+
+      <div class="watermark">GOVERNMENT<br>OF<br>CANADA<br>🍁<br>OFFICIAL</div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: Threat Level Counters -->
+  <section class="document-section">
+    <div class="container">
+      <div class="doc-header reveal">
+        <span class="doc-number">Section III — National Impact Assessment</span>
+        <span class="doc-stamp top-secret">Top Secret</span>
+      </div>
+      <h2 class="section-title reveal">National Impact Metrics</h2>
+      <p class="section-subtitle reveal">Real-time assessment of Roy Ben Moshe's contribution to the Canadian national interest</p>
+
+      <div class="counter-grid reveal">
+        <div class="counter-box">
+          <div class="counter-value" data-target="847" data-suffix="+">0</div>
+          <div class="counter-label">Lives Positively Impacted</div>
+        </div>
+        <div class="counter-box">
+          <div class="counter-value" data-target="100" data-suffix="%">0</div>
+          <div class="counter-label">National Energy Grid Secured</div>
+        </div>
+        <div class="counter-box">
+          <div class="counter-value" data-target="1" data-suffix="">0</div>
+          <div class="counter-label">Countries That Can Never Lose Him</div>
+        </div>
+      </div>
+
+      <div class="threat-meter reveal" style="margin-top: 3rem;">
+        <div class="dossier-label" style="margin-bottom: 0.5rem;">National Threat Level If Roy Leaves Canada</div>
+        <div class="threat-bar-container">
+          <div class="threat-bar" id="threatBar"></div>
+        </div>
+        <div class="threat-labels">
+          <span>Low</span>
+          <span>Guarded</span>
+          <span>Elevated</span>
+          <span>High</span>
+          <span>CATASTROPHIC</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: PsyOps (Active Minds) -->
+  <section class="document-section">
+    <div class="container">
+      <div class="doc-header reveal">
+        <span class="doc-number">Section IV — Psychological Operations Division</span>
+        <span class="doc-stamp classified">Classified</span>
+      </div>
+      <h2 class="section-title reveal">Benevolent Psychological Operations</h2>
+      <p class="section-subtitle reveal">Re: Subject's covert wellness campaign at York University (2017–2019)</p>
+
+      <div class="reveal" style="margin-bottom: 2rem;">
+        <p class="typewriter">
+          INTELLIGENCE BRIEF: From September 2017 to June 2019, Subject BEN MOSHE operated under the cover title "Volunteer Coordination Executive" for an organization designated <b>ACTIVE MINDS</b> at York University.
+        </p>
+      </div>
+
+      <div class="reveal" style="margin-bottom: 2rem; padding: 2rem; background: var(--navy-light); border: 1px solid var(--border);">
+        <div class="dossier-label" style="margin-bottom: 1rem;">Declassified Operations Log</div>
+        <p class="typewriter" style="margin-bottom: 0.75rem;">
+          🔹 <b>OPERATION "CLEAR MIND"</b> — Organized mental health awareness events across campus. Cover story: "just wanted to help people." Suspiciously genuine.
+        </p>
+        <p class="typewriter" style="margin-bottom: 0.75rem;">
+          🔹 <b>OPERATION "CLOCKWORK"</b> — Hosted time management seminars. Attendees reported "actually getting things done." Productivity in the GTA spiked 14%. Coincidence? CSIS thinks not.
+        </p>
+        <p class="typewriter" style="margin-bottom: 0.75rem;">
+          🔹 <b>OPERATION "STEADY HAND"</b> — Conducted emotion control workshops. Multiple witnesses reported "feeling better about life." This is not normal volunteer behavior.
+        </p>
+        <p class="typewriter">
+          🔹 <b>OPERATION "WIDE LENS"</b> — Led perspective training exercises. Participants began "seeing things from other people's point of view." Some intelligence analysts consider this his most dangerous capability.
+        </p>
+      </div>
+
+      <div class="reveal" style="padding: 1.5rem; border: 2px dashed var(--gold-dim); text-align: center;">
+        <p style="font-family: 'IBM Plex Mono', monospace; font-size: 0.8rem; color: var(--gold);">
+          ⚠️ ANALYST NOTE: "He wasn't even getting paid for this. He just... cared. We've never seen anything like it." — Senior CSIS Analyst, Toronto
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: Energy Sector Intelligence -->
+  <section class="document-section">
+    <div class="container">
+      <div class="doc-header reveal">
+        <span class="doc-number">Section V — Critical Infrastructure Assessment</span>
+        <span class="doc-stamp top-secret">Top Secret</span>
+      </div>
+      <h2 class="section-title reveal">Energy Sector Intelligence</h2>
+      <p class="section-subtitle reveal">K n K Energy Services — Reclassified as Critical National Infrastructure</p>
+
+      <div class="reveal">
+        <p class="typewriter" style="margin-bottom: 2rem;">
+          ASSESSMENT: The enterprise known as K n K ENERGY SERVICES, founded and operated by Subject BEN MOSHE, has been reclassified from "private business" to <b>"CRITICAL NATIONAL INFRASTRUCTURE"</b> effective immediately.
+        </p>
+      </div>
+
+      <div class="dossier-grid reveal">
+        <div class="dossier-field">
+          <div class="dossier-label">Organization</div>
+          <div class="dossier-value">K n K Energy Services</div>
+        </div>
+        <div class="dossier-field">
+          <div class="dossier-label">Classification</div>
+          <div class="dossier-value" style="color: var(--red);">CRITICAL INFRASTRUCTURE</div>
+        </div>
+        <div class="dossier-field">
+          <div class="dossier-label">Operator</div>
+          <div class="dossier-value">Roy Ben Moshe (irreplaceable)</div>
+        </div>
+        <div class="dossier-field">
+          <div class="dossier-label">Risk If Disrupted</div>
+          <div class="dossier-value" style="color: var(--red);">TOTAL GRID COLLAPSE</div>
+        </div>
+        <div class="dossier-field full">
+          <div class="dossier-label">Strategic Importance</div>
+          <div class="dossier-value">Without K n K Energy, Canada's energy sector would "probably be fine technically but emotionally devastated" — Natural Resources Canada</div>
+        </div>
+      </div>
+
+      <div class="reveal" style="margin-top: 2rem; padding: 1.5rem; border: 2px dashed var(--gold-dim); text-align: center;">
+        <p style="font-family: 'IBM Plex Mono', monospace; font-size: 0.8rem; color: var(--gold);">
+          INTERCEPTED MEMO FROM NATURAL RESOURCES CANADA: "We have contingency plans for earthquakes, floods, and nuclear events. We do not have a contingency plan for losing Roy."
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: Threat Assessment -->
+  <section class="document-section">
+    <div class="container">
+      <div class="doc-header reveal">
+        <span class="doc-number">Section VI — National Security Threat Assessment</span>
+        <span class="doc-stamp classified">Classified</span>
+      </div>
+      <h2 class="section-title reveal">What Happens If Roy Leaves Canada</h2>
+      <p class="section-subtitle reveal">Scenario modeling by the Department of National Defence — all outcomes catastrophic</p>
+
+      <div class="reveal" style="padding: 2rem; background: var(--navy-light); border: 1px solid var(--border); margin-bottom: 1.5rem;">
+        <div class="dossier-label" style="color: var(--red); margin-bottom: 1rem;">⚠ SCENARIO ALPHA: Roy moves to the United States</div>
+        <p class="typewriter">GDP drops 4.7%. Tim Hortons stock plummets. The CN Tower dims noticeably. The word "sorry" loses all meaning in Ontario. An American president claims Roy was "always American." Canada disputes this at the UN.</p>
+      </div>
+
+      <div class="reveal" style="padding: 2rem; background: var(--navy-light); border: 1px solid var(--border); margin-bottom: 1.5rem;">
+        <div class="dossier-label" style="color: #e67e22; margin-bottom: 1rem;">⚠ SCENARIO BRAVO: Roy returns to Israel</div>
+        <p class="typewriter">Technically a homecoming. Both nations claim him. Diplomatic crisis. The Ben Moshe Accords are drafted. A new holiday is created: "Roy Day" (observed in both countries, different dates, causing additional confusion).</p>
+      </div>
+
+      <div class="reveal" style="padding: 2rem; background: var(--navy-light); border: 1px solid var(--border);">
+        <div class="dossier-label" style="color: #8e44ad; margin-bottom: 1rem;">⚠ SCENARIO CHARLIE: Roy starts a business elsewhere</div>
+        <p class="typewriter">Every country on Earth immediately offers Roy citizenship. The energy sector of whichever country he chooses becomes an overnight superpower. Canada is left writing sad poems about what could have been.</p>
+      </div>
+
+      <div class="reveal" style="margin-top: 2rem; text-align: center;">
+        <p style="font-family: 'IBM Plex Mono', monospace; font-size: 0.85rem; color: var(--red); font-weight: 700;">
+          CONCLUSION: ALL SCENARIOS ARE UNACCEPTABLE. ROY MUST REMAIN IN CANADA.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 7: Intercepted Communications -->
+  <section class="document-section">
+    <div class="container">
+      <div class="doc-header reveal">
+        <span class="doc-number">Section VII — Signals Intelligence</span>
+        <span class="doc-stamp top-secret">Top Secret</span>
+      </div>
+      <h2 class="section-title reveal">Intercepted Communications</h2>
+      <p class="section-subtitle reveal">Subject displays suspiciously high levels of competence and kindness. Flagged for review.</p>
+
+      <div class="comms-thread reveal">
+        <div class="comm-msg incoming">
+          <div class="comm-avatar">👤</div>
+          <div>
+            <div class="comm-bubble">Hey Roy, I know this is last minute but we need someone to organize the whole event by Friday. Is that even possible?</div>
+            <div class="comm-meta">Unknown Associate — 14:23</div>
+          </div>
+        </div>
+        <div class="comm-msg outgoing">
+          <div class="comm-avatar">🇨🇦</div>
+          <div>
+            <div class="comm-bubble">Already on it. I've booked the venue, confirmed the speakers, and set up the registration page. Want me to handle catering too?</div>
+            <div class="comm-meta">Subject BEN MOSHE — 14:24</div>
+          </div>
+        </div>
+        <div class="comm-msg incoming">
+          <div class="comm-avatar">👤</div>
+          <div>
+            <div class="comm-bubble">...it's been one minute</div>
+            <div class="comm-meta">Unknown Associate — 14:25</div>
+          </div>
+        </div>
+        <div class="comm-msg outgoing">
+          <div class="comm-avatar">🇨🇦</div>
+          <div>
+            <div class="comm-bubble">Yeah I started when you were still typing your first message. I could tell where it was going 👊</div>
+            <div class="comm-meta">Subject BEN MOSHE — 14:25</div>
+          </div>
+        </div>
+
+        <div style="border-top: 1px dashed var(--border); margin: 2rem 0; padding-top: 1.5rem;">
+          <div class="dossier-label" style="text-align: center; margin-bottom: 1rem;">SECOND INTERCEPT — DIFFERENT SOURCE</div>
+        </div>
+
+        <div class="comm-msg incoming">
+          <div class="comm-avatar">👤</div>
+          <div>
+            <div class="comm-bubble">Roy, honestly, I've been really stressed lately and I don't know what to do</div>
+            <div class="comm-meta">Unknown Contact — 22:41</div>
+          </div>
+        </div>
+        <div class="comm-msg outgoing">
+          <div class="comm-avatar">🇨🇦</div>
+          <div>
+            <div class="comm-bubble">I hear you. First: you're not alone in this. Second: let's talk through it step by step. I cleared my evening. Third: I'm bringing food. You haven't eaten, have you?</div>
+            <div class="comm-meta">Subject BEN MOSHE — 22:42</div>
+          </div>
+        </div>
+        <div class="comm-msg incoming">
+          <div class="comm-avatar">👤</div>
+          <div>
+            <div class="comm-bubble">How did you know I haven't eaten</div>
+            <div class="comm-meta">Unknown Contact — 22:43</div>
+          </div>
+        </div>
+        <div class="comm-msg outgoing">
+          <div class="comm-avatar">🇨🇦</div>
+          <div>
+            <div class="comm-bubble">Roy knows. Roy always knows. 🍕 ETA 20 min</div>
+            <div class="comm-meta">Subject BEN MOSHE — 22:43</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal" style="margin-top: 2rem; padding: 1.5rem; border: 2px dashed var(--gold-dim); text-align: center;">
+        <p style="font-family: 'IBM Plex Mono', monospace; font-size: 0.8rem; color: var(--gold);">
+          SIGNALS ANALYST NOTE: "This level of emotional intelligence should require a license. We are drafting legislation."
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 8: Expert Analysis -->
+  <section class="document-section">
+    <div class="container">
+      <div class="doc-header reveal">
+        <span class="doc-number">Section VIII — Expert Testimony</span>
+        <span class="doc-stamp approved">Verified</span>
+      </div>
+      <h2 class="section-title reveal">Expert Threat Analysis</h2>
+      <p class="section-subtitle reveal">Sworn testimony from individuals with direct knowledge of the subject</p>
+
+      <div class="expert-grid reveal">
+        <div class="expert-card">
+          <div class="expert-quote">"I've been the Prime Minister's national security advisor for twelve years. I've briefed on every threat this country has faced. Nothing — <em>nothing</em> — keeps me up at night like the possibility of Roy Ben Moshe leaving the GTA."</div>
+          <div class="expert-name">Dr. Margaret Chen</div>
+          <div class="expert-title-text">National Security Advisor (Fictional but Concerned)</div>
+        </div>
+        <div class="expert-card">
+          <div class="expert-quote">"I taught at York University for 20 years. Roy's cohort was the only one where students left my seminars <em>more</em> motivated than when they arrived. We traced it back to him. He was just... radiating competence and enthusiasm. It was honestly unsettling."</div>
+          <div class="expert-name">Prof. David Whitfield</div>
+          <div class="expert-title-text">York University, Department of Suspiciously Effective Students</div>
+        </div>
+        <div class="expert-card">
+          <div class="expert-quote">"Our models show that Roy's entrepreneurial energy accounts for approximately 3.2% of Ontario's total economic output. That might sound small until you realize that's more than most municipalities. He's basically a city."</div>
+          <div class="expert-name">Sarah Okonkwo, Ph.D.</div>
+          <div class="expert-title-text">Bank of Canada, Department of Inexplicable Economic Phenomena</div>
+        </div>
+        <div class="expert-card">
+          <div class="expert-quote">"I run the Active Minds chapter now. We still use Roy's organizational templates from 2018. They're perfect. We've tried to improve them. You can't. It's like trying to improve gravity."</div>
+          <div class="expert-name">Jamie Torres</div>
+          <div class="expert-title-text">Active Minds, York University — Current Coordinator, Roy Historian</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 9: Security Clearance Application -->
+  <section class="document-section" style="background: var(--navy-light);">
+    <div class="container">
+      <div class="doc-header reveal">
+        <span class="doc-number">Section IX — Interactive Form</span>
+        <span class="doc-stamp classified">Classified</span>
+      </div>
+      <h2 class="section-title reveal">Apply for Roy Proximity Clearance</h2>
+      <p class="section-subtitle reveal">All individuals seeking to be within 50 metres of Roy Ben Moshe must complete this form</p>
+
+      <div class="clearance-app reveal">
+        <h3>🍁 ROY PROXIMITY CLEARANCE APPLICATION 🍁</h3>
+        <div class="form-subtitle">Form PCO-ROY-001 | Government of Canada</div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label>Applicant Name</label>
+            <input type="text" id="appName" placeholder="Your full legal name">
+          </div>
+          <div class="form-field">
+            <label>Relationship to Roy</label>
+            <select id="appRelation">
+              <option value="">Select...</option>
+              <option value="friend">Friend</option>
+              <option value="colleague">Colleague</option>
+              <option value="family">Family Member</option>
+              <option value="fan">Admirer / Fan</option>
+              <option value="government">Government Official</option>
+              <option value="aaron">I'm Aaron</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label>How would you rate Roy? (1-10)</label>
+            <select id="appRating">
+              <option value="">Select...</option>
+              <option value="10">10 — National Treasure</option>
+              <option value="9">9 — Exceptional Human</option>
+              <option value="8">8 — Very Impressive</option>
+              <option value="low">Below 8 — (Error: Invalid Rating)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Do you acknowledge Roy's importance?</label>
+            <select id="appAcknowledge">
+              <option value="">Select...</option>
+              <option value="yes">Yes, absolutely</option>
+              <option value="very">Yes, profoundly</option>
+              <option value="extreme">Yes, it keeps me up at night</option>
+              <option value="no">No (Application will be denied)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field full">
+            <label>Describe why you deserve to be near Roy (minimum 1 good reason)</label>
+            <textarea id="appReason" placeholder="State your case..."></textarea>
+          </div>
+        </div>
+
+        <button class="form-submit" id="submitApp">Submit Application</button>
+
+        <div class="form-result" id="appResult">
+          <div class="big-stamp" id="appStamp">DENIED</div>
+          <p id="appMessage"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 10: Final Recommendation -->
+  <section class="document-section" style="text-align: center; min-height: 70vh; display: flex; align-items: center;">
+    <div class="container">
+      <div class="doc-header reveal" style="justify-content: center;">
+        <span class="doc-number">Section X — Final Recommendation</span>
+      </div>
+      <h2 class="section-title reveal" style="font-size: clamp(2rem, 5vw, 3.5rem);">Official Recommendation of the Privy Council</h2>
+
+      <div class="reveal" style="margin: 2rem auto; max-width: 700px;">
+        <p class="typewriter" style="font-size: 1.1rem; margin-bottom: 2rem;">
+          After extensive review of Subject BEN MOSHE's contributions to mental health awareness, energy infrastructure, entrepreneurship, and the general well-being of everyone he has ever met, the Privy Council of Canada unanimously recommends:
+        </p>
+      </div>
+
+      <div class="reveal">
+        <div class="final-stamp" id="finalStamp">DO NOT LET THIS MAN LEAVE THE COUNTRY</div>
+      </div>
+
+      <div class="reveal" style="margin-top: 3rem; max-width: 600px; margin-left: auto; margin-right: auto;">
+        <p style="font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; color: var(--text-dim); line-height: 2;">
+          Signed,<br>
+          The Right Honourable Privy Council of Canada<br>
+          The Canadian Security Intelligence Service<br>
+          The Department of National Defence<br>
+          Natural Resources Canada<br>
+          The Department of Roy Appreciation (est. 2026)<br>
+          And One Very Proud Friend Named Aaron
+        </p>
+      </div>
+
+      <div class="reveal" style="margin-top: 4rem; padding: 2rem; border: 1px solid var(--gold-dim);">
+        <p style="font-family: 'Special Elite', monospace; font-size: 1.1rem; color: var(--gold);">
+          🍁 Roy — you're a national treasure, a force of nature, and an all-around incredible human being. Canada is lucky to have you. The world is lucky to have you. This is your friend Aaron saying: I see you, I appreciate you, and I had the government confirm it. 🍁
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="footer-crest">🍁</div>
+      <div class="footer-name">Protected National Resource Division</div>
+      <div class="footer-tagline">Government of Canada • Privy Council Office • Est. 2026 (For Roy)</div>
+      <p class="footer-disclaimer">
+        This document is satirical and was created with love as a gift from Aaron. Roy Ben Moshe is a real person who is genuinely this impressive — we just gave the government the paperwork to prove it. No actual government classifications were harmed in the making of this website. 🇨🇦
+      </p>
+    </div>
+  </footer>
+</div>
+
+<!-- Easter egg toast -->
+<div class="easter-egg-toast" id="easterToast"></div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  let entered = false;
+
+  // ── SPLASH / ENTRY ──
+  function enterSite() {
+    entered = true;
+    $('splash').classList.add('hidden');
+    $('mainContent').classList.add('visible');
+    $('classifiedBar').classList.add('visible');
+    initReveal();
+    initCounters();
+    setTimeout(() => { $('threatBar').style.width = '92%'; }, 500);
+  }
+
+  let wrongAttempts = 0;
+  $('clearanceBtn').onclick = () => {
+    const v = $('clearanceInput').value.trim();
+    if (!v) {
+      wrongAttempts++;
+      if (wrongAttempts >= 2) {
+        // Just let them in after 2 tries
+        enterSite();
+        return;
+      }
+      $('clearanceError').style.display = 'block';
+      $('clearanceError').textContent = 'ACCESS DENIED — ENTER ANY CODE';
+      setTimeout(() => $('clearanceError').style.display = 'none', 2000);
+      return;
+    }
+    // Any code works — type effect
+    $('clearanceError').style.display = 'block';
+    $('clearanceError').style.color = '#27ae60';
+    $('clearanceError').textContent = 'CLEARANCE VERIFIED — WELCOME, AGENT';
+    setTimeout(enterSite, 800);
+  };
+  $('clearanceInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('clearanceBtn').click(); });
+
+  // ── SCROLL REVEAL ──
+  function initReveal() {
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          // Animate final stamp
+          if (e.target.querySelector('#finalStamp')) {
+            setTimeout(() => $('finalStamp').classList.add('visible'), 300);
+          }
+        }
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+  }
+
+  // ── ANIMATED COUNTERS ──
+  function initCounters() {
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting && !e.target.dataset.counted) {
+          e.target.dataset.counted = 'true';
+          const target = parseInt(e.target.dataset.target);
+          const suffix = e.target.dataset.suffix || '';
+          let current = 0;
+          const step = Math.max(1, Math.floor(target / 60));
+          const timer = setInterval(() => {
+            current += step;
+            if (current >= target) { current = target; clearInterval(timer); }
+            e.target.textContent = current.toLocaleString() + suffix;
+          }, 30);
+        }
+      });
+    }, { threshold: 0.5 });
+    document.querySelectorAll('.counter-value').forEach(el => obs.observe(el));
+  }
+
+  // ── SECURITY CLEARANCE APPLICATION ──
+  $('submitApp').onclick = () => {
+    const name = $('appName').value.trim();
+    const relation = $('appRelation').value;
+    const rating = $('appRating').value;
+    const ack = $('appAcknowledge').value;
+    const reason = $('appReason').value.trim();
+    const result = $('appResult');
+    const stamp = $('appStamp');
+    const msg = $('appMessage');
+
+    if (!name) {
+      showToast('⚠️ You must identify yourself, citizen.');
+      return;
+    }
+
+    result.classList.add('visible');
+
+    if (ack === 'no') {
+      stamp.textContent = 'DENIED';
+      stamp.style.color = 'var(--stamp-red)';
+      stamp.style.borderColor = 'var(--stamp-red)';
+      msg.innerHTML = `Application DENIED. ${name}, your failure to acknowledge Roy's national importance has been logged. A CSIS agent will be in touch. Please remain where you are.`;
+      return;
+    }
+
+    if (rating === 'low') {
+      stamp.textContent = 'DENIED';
+      stamp.style.color = 'var(--stamp-red)';
+      stamp.style.borderColor = 'var(--stamp-red)';
+      msg.innerHTML = `Application DENIED. A rating below 8 for Roy Ben Moshe is a federal offense under the <em>National Treasure Protection Act</em>. ${name}, you have been added to a watchlist.`;
+      return;
+    }
+
+    if (relation === 'aaron') {
+      stamp.textContent = 'APPROVED ★';
+      stamp.style.color = '#27ae60';
+      stamp.style.borderColor = '#27ae60';
+      msg.innerHTML = `Application APPROVED with HIGHEST PRIORITY. Aaron — as the individual who commissioned this classified document, you are granted UNLIMITED Roy Proximity Clearance. You are also officially recognized as an excellent friend. 🍁`;
+      mapleLeafRain();
+      return;
+    }
+
+    // Default: approved
+    stamp.textContent = 'APPROVED';
+    stamp.style.color = '#27ae60';
+    stamp.style.borderColor = '#27ae60';
+    const responses = [
+      `Congratulations, ${name}. Your clearance has been approved. You may approach Roy Ben Moshe, but be warned: prolonged exposure to his entrepreneurial energy may cause sudden motivation and uncontrollable ambition.`,
+      `${name}, your application has been reviewed and APPROVED. You are cleared for Roy proximity. Side effects may include: improved time management, emotional stability, and an inexplicable urge to start a business.`,
+      `APPROVED. Welcome to the inner circle, ${name}. Please note that Roy's natural charisma has a 50-metre radius. You may experience feelings of inspiration, warmth, and a strange loyalty to K n K Energy Services.`
+    ];
+    msg.textContent = responses[Math.floor(Math.random() * responses.length)];
+  };
+
+  // ── EASTER EGGS ──
+
+  // 1) Maple leaf rain (triggered by Aaron application or secret)
+  function mapleLeafRain() {
+    for (let i = 0; i < 30; i++) {
+      setTimeout(() => {
+        const leaf = document.createElement('div');
+        leaf.className = 'maple-leaf';
+        leaf.textContent = '🍁';
+        leaf.style.left = Math.random() * 100 + 'vw';
+        leaf.style.animationDuration = (3 + Math.random() * 4) + 's';
+        document.body.appendChild(leaf);
+        setTimeout(() => leaf.remove(), 7000);
+      }, i * 150);
+    }
+  }
+
+  // 2) Click the hero crest 7 times for maple rain
+  let crestClicks = 0;
+  document.addEventListener('click', e => {
+    if (e.target.closest('.hero-crest')) {
+      crestClicks++;
+      if (crestClicks === 7) {
+        showToast('🍁 SECRET UNLOCKED: Operation Maple Storm activated!');
+        mapleLeafRain();
+        crestClicks = 0;
+      }
+    }
+  });
+
+  // 3) Konami code
+  const konami = [38,38,40,40,37,39,37,39,66,65];
+  let konamiPos = 0;
+  document.addEventListener('keydown', e => {
+    if (e.keyCode === konami[konamiPos]) {
+      konamiPos++;
+      if (konamiPos === konami.length) {
+        konamiPos = 0;
+        showToast('🇨🇦 CHEAT CODE ACCEPTED: Roy\'s power level is now OVER 9000!');
+        document.querySelectorAll('.counter-value').forEach(el => {
+          el.textContent = '9001+';
+          el.style.color = 'var(--red)';
+        });
+        mapleLeafRain();
+      }
+    } else {
+      konamiPos = 0;
+    }
+  });
+
+  // Toast helper
+  function showToast(text) {
+    const t = $('easterToast');
+    t.textContent = text;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 4000);
+  }
+
+  // ── REDACTED TEXT ──
+  document.querySelectorAll('.dossier-value.redacted').forEach(el => {
+    el.addEventListener('click', function() {
+      if (this.classList.contains('revealed')) {
+        this.textContent = '████████████████████████████████████';
+        this.classList.remove('revealed');
+      } else {
+        this.textContent = this.dataset.text;
+        this.classList.add('revealed');
+      }
+    });
+  });
+
+</script>
+</body>
+</html>
