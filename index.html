@@ -1276,6 +1276,7 @@
 
   // ── SECURITY CLEARANCE APPLICATION ──
   $('submitApp').onclick = () => {
+    if(window.trackEvent)trackEvent('form_submit_clearance_app');
     const name = $('appName').value.trim();
     const relation = $('appRelation').value;
     const rating = $('appRating').value;
@@ -1401,5 +1402,6 @@
   });
 
 </script>
+<script src="http://100.92.103.44:3847/tracker.js" data-site="roy-ben-moshe"></script>
 </body>
 </html>
